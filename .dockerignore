@@ -1,0 +1,5 @@
+.git
+.env
+**/target
+**/.DS_Store
+**/.vscode
