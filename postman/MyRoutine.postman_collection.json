@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "MyRoutine Phase 1 API",
+    "description": "Sample requests for the local MyRoutine API. Register an account first, then set registered_email and registered_password for Basic authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{registered_email}}", "type": "string" },
+      { "key": "password", "value": "{{registered_password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "registered_email", "value": "person@example.com" },
+    { "key": "registered_password", "value": "change-this-long-password" },
+    { "key": "weightEntryId", "value": "1" },
+    { "key": "foodEntryId", "value": "1" },
+    { "key": "waterEntryId", "value": "1" },
+    { "key": "workoutId", "value": "1" },
+    { "key": "habitId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Register account",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Routine\",\n  \"lastName\": \"User\",\n  \"email\": \"{{registered_email}}\",\n  \"password\": \"{{registered_password}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/users"
+      }
+    },
+    {
+      "name": "Get my account",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/users/me" }
+    },
+    {
+      "name": "Create fitness profile",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"dateOfBirth\": \"1995-01-15\",\n  \"heightCm\": 172.5,\n  \"startingWeightKg\": 78.0,\n  \"targetWeightKg\": 72.0,\n  \"fitnessGoal\": \"LOSE_WEIGHT\",\n  \"dailyCalorieTarget\": 2100,\n  \"dailyProteinTargetGrams\": 130,\n  \"dailyWaterTargetMl\": 2500,\n  \"preferredWeightUnit\": \"KG\",\n  \"timeZone\": \"America/Los_Angeles\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/profile"
+      }
+    },
+    {
+      "name": "Log weight (LB or KG)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"date\": \"2026-12-15\",\n  \"weight\": 170,\n  \"unit\": \"LB\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/weight-entries"
+      }
+    },
+    {
+      "name": "Log food",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"foodName\": \"Greek yogurt\",\n  \"quantity\": 1,\n  \"quantityUnit\": \"cup\",\n  \"calories\": 150,\n  \"proteinGrams\": 20,\n  \"carbohydratesGrams\": 9,\n  \"fatGrams\": 4,\n  \"mealType\": \"BREAKFAST\",\n  \"consumedAt\": \"2026-12-15T08:00:00-08:00\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/food-entries"
+      }
+    },
+    {
+      "name": "Nutrition daily summary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/food-entries/daily-summary?date=2026-12-15" }
+    },
+    {
+      "name": "Log water",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"amount\": 16,\n  \"unit\": \"FL_OZ\",\n  \"consumedAt\": \"2026-12-15T09:00:00-08:00\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/water-entries"
+      }
+    },
+    {
+      "name": "Water daily summary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/water-entries/daily-summary?date=2026-12-15" }
+    },
+    {
+      "name": "Create workout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"workoutDate\": \"2026-12-15\",\n  \"startedAt\": \"2026-12-15T10:00:00-08:00\",\n  \"endedAt\": \"2026-12-15T11:00:00-08:00\",\n  \"muscleGroups\": [\"CHEST\", \"TRICEPS\"],\n  \"exercises\": [\n    {\n      \"exerciseName\": \"Bench press\",\n      \"sets\": [\n        { \"repetitions\": 10, \"weightKg\": 40, \"restDurationSeconds\": 60 },\n        { \"repetitions\": 8, \"weightKg\": 45, \"restDurationSeconds\": 90 }\n      ]\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/workouts"
+      }
+    },
+    {
+      "name": "Create selected-day habit",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Read\",\n  \"description\": \"Read for 20 minutes\",\n  \"dailySchedule\": false,\n  \"scheduledDays\": [\"MONDAY\", \"TUESDAY\", \"FRIDAY\"],\n  \"active\": true\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/habits"
+      }
+    },
+    {
+      "name": "Mark habit complete",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/habits/{{habitId}}/completions?date=2026-12-15" }
+    },
+    {
+      "name": "Upsert daily activity",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"wakeUpTime\": \"06:30:00\",\n  \"bedtime\": \"22:30:00\",\n  \"notes\": \"Felt focused today\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/daily-activities/2026-12-15"
+      }
+    },
+    {
+      "name": "Create daily water reminder",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Drink water\",\n  \"message\": \"Have a glass of water\",\n  \"type\": \"WATER\",\n  \"recurrence\": \"DAILY\",\n  \"localTime\": \"10:00:00\",\n  \"weekdays\": [],\n  \"enabled\": true\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/v1/reminders"
+      }
+    },
+    {
+      "name": "Get dashboard",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/dashboard" }
+    }
+  ]
+}

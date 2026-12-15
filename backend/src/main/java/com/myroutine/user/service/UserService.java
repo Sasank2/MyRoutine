@@ -1,80 +1,100 @@
 package com.myroutine.user.service;
 
+import java.util.Locale;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.myroutine.common.exception.ConflictException;
+import com.myroutine.common.exception.ResourceNotFoundException;
+import com.myroutine.user.dto.RegisterUserRequest;
+import com.myroutine.user.dto.UpdateUserRequest;
 import com.myroutine.user.entity.User;
 import com.myroutine.user.repository.UserRepository;
-import java.util.List;
-import org.springframework.stereotype.Service;
 
 @Service
+@Transactional
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public User createUser(User user) {
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new IllegalArgumentException("Email already registered");
+    public User createUser(RegisterUserRequest request) {
+        validateBcryptPasswordLength(request.password());
+        String email = normalizeEmail(request.email());
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ConflictException("An account with this email already exists");
         }
+        User user = new User(request.firstName().trim(), request.lastName().trim(), email,
+                passwordEncoder.encode(request.password()));
         return userRepository.save(user);
     }
 
+    @Transactional(readOnly = true)
     public User getUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
+    /** Internal lookup used by authentication and owner-scoped services. */
+    @Transactional(readOnly = true)
     public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return userRepository.findByEmailIgnoreCase(normalizeEmail(email))
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
-    }
-
-    /** Updates non-null fields and leaves fields set to null unchanged. */
-    public User updateUser(Long id, User updates) {
+    public User updateUser(Long id, UpdateUserRequest request) {
         User user = getUserById(id);
-
-        if (updates.getEmail() != null && !updates.getEmail().equals(user.getEmail())) {
-            if (userRepository.existsByEmail(updates.getEmail())) {
-                throw new IllegalArgumentException("Email already registered");
-            }
-            user.setEmail(updates.getEmail());
-        }
-
-        if (updates.getFirstName() != null) {
-            user.setFirstName(updates.getFirstName());
-        }
-        if (updates.getLastName() != null) {
-            user.setLastName(updates.getLastName());
-        }
-        if (updates.getDateOfBirth() != null) {
-            user.setDateOfBirth(updates.getDateOfBirth());
-        }
-        if (updates.getGender() != null) {
-            user.setGender(updates.getGender());
-        }
-        if (updates.getPasswordHash() != null) {
-            user.changePasswordHash(updates.getPasswordHash());
-        }
-        if (updates.getHeightCm() != null) {
-            user.setHeightCm(updates.getHeightCm());
-        }
-        if (updates.getWeightKg() != null) {
-            user.setWeightKg(updates.getWeightKg());
-        }
-        if (updates.getTimeZone() != null) {
-            user.setTimeZone(updates.getTimeZone());
-        }
-
+        if (request.firstName() != null) user.setFirstName(request.firstName().trim());
+        if (request.lastName() != null) user.setLastName(request.lastName().trim());
         return userRepository.save(user);
+    }
+
+    public User changeEmail(Long id, String email, String currentPassword) {
+        User user = getUserById(id);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new org.springframework.security.authentication.BadCredentialsException("Current password is incorrect");
+        }
+        changeEmail(user, email);
+        return userRepository.save(user);
+    }
+
+    private void changeEmail(User user, String rawEmail) {
+        String email = normalizeEmail(rawEmail);
+        if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ConflictException("An account with this email already exists");
+        }
+        user.setEmail(email);
+    }
+
+    public void changePassword(Long id, String currentPassword, String newPassword) {
+        User user = getUserById(id);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new org.springframework.security.authentication.BadCredentialsException("Current password is incorrect");
+        }
+        validateBcryptPasswordLength(newPassword);
+        user.changePasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 
     public void deleteUser(Long id) {
         userRepository.delete(getUserById(id));
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void validateBcryptPasswordLength(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("BCrypt passwords must be no longer than 72 UTF-8 bytes");
+        }
     }
 }
