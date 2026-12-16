@@ -15,8 +15,9 @@ public record DailyActivityResponse(LocalDate date, LocalTime wakeUpTime, LocalT
     public static DailyActivityResponse from(DailyActivity activity) {
         Long sleep = null;
         if (activity.getWakeUpTime() != null && activity.getBedtime() != null) {
-            Duration duration = Duration.between(activity.getWakeUpTime(), activity.getBedtime());
-            if (duration.isNegative() || duration.isZero()) duration = duration.plusDays(1);
+            // Sleep runs from bedtime through wake-up, crossing midnight in the usual case.
+            Duration duration = Duration.between(activity.getBedtime(), activity.getWakeUpTime());
+            if (duration.isNegative()) duration = duration.plusDays(1);
             sleep = duration.toMinutes();
         }
         long totalSeconds = activity.getProductivitySessions().stream()

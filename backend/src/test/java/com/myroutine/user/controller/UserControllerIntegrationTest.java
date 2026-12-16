@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -42,7 +43,9 @@ class UserControllerIntegrationTest {
                 .andExpect(jsonPath("$.email").value(email));
 
         mvc.perform(get("/api/v1/users/me"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Unauthorized"));
 
         mvc.perform(get("/api/v1/users/me").header("Authorization", basic(email)))
                 .andExpect(status().isOk())
@@ -75,6 +78,19 @@ class UserControllerIntegrationTest {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes.basicAuth.scheme").value("basic"));
+    }
+
+    @Test
+    void dashboardReturnsAnEmptyDayForANewAccount() throws Exception {
+        String email = newEmail();
+        registerAndGetId(email);
+
+        mvc.perform(get("/api/v1/dashboard?date=" + LocalDate.now())
+                        .header("Authorization", basic(email)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.workoutCount").value(0))
+                .andExpect(jsonPath("$.completedHabits").isArray())
+                .andExpect(jsonPath("$.pendingHabits").isArray());
     }
 
     private long registerAndGetId(String email) throws Exception {
