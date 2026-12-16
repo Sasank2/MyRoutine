@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.myroutine.common.exception.ConflictException;
 import com.myroutine.common.exception.ResourceNotFoundException;
+import com.myroutine.common.validation.ValidPasswordValidator;
 import com.myroutine.user.dto.RegisterUserRequest;
 import com.myroutine.user.dto.UpdateUserRequest;
 import com.myroutine.user.entity.User;
@@ -93,8 +94,17 @@ public class UserService {
     }
 
     private void validateBcryptPasswordLength(String password) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        int characters = password.codePointCount(0, password.length());
+        if (characters < ValidPasswordValidator.MIN_LENGTH
+                || characters > ValidPasswordValidator.MAX_LENGTH) {
+            throw new IllegalArgumentException("Password must be between 12 and 72 characters");
+        }
+        int bytes = password.getBytes(StandardCharsets.UTF_8).length;
+        if (bytes > 72) {
             throw new IllegalArgumentException("BCrypt passwords must be no longer than 72 UTF-8 bytes");
+        }
+        if (!ValidPasswordValidator.hasValidLength(password)) {
+            throw new IllegalArgumentException("Password must be between 12 and 72 UTF-8 bytes");
         }
     }
 }

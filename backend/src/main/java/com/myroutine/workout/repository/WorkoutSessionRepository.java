@@ -12,16 +12,16 @@ import org.springframework.data.domain.Pageable;
 import com.myroutine.workout.entity.WorkoutSession;
 
 public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, Long> {
-    @EntityGraph(attributePaths = {"muscleGroups", "exercises", "exercises.sets"})
+    @EntityGraph(attributePaths = {"muscleGroups", "exercises"})
     List<WorkoutSession> findByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDesc(
             Long userId, LocalDate start, LocalDate end);
 
     Page<WorkoutSession> findByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDesc(
             Long userId, LocalDate start, LocalDate end, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"muscleGroups", "exercises", "exercises.sets"})
+    @EntityGraph(attributePaths = {"muscleGroups", "exercises"})
     Optional<WorkoutSession> findByIdAndUserId(Long id, Long userId);
 
-    @EntityGraph(attributePaths = {"muscleGroups", "exercises", "exercises.sets"})
+    @EntityGraph(attributePaths = {"muscleGroups", "exercises"})
     List<WorkoutSession> findByUserIdOrderByWorkoutDateDesc(Long userId);
 }

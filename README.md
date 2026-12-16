@@ -21,20 +21,40 @@ Copy `.env.example` to `.env`, replace `DATABASE_PASSWORD` with a local developm
 docker compose up --build
 ```
 
-The API listens on `http://localhost:8080`; PostgreSQL data is kept in the `postgres_data` volume. Flyway applies migrations at application startup. Do not use the example password for a deployed environment.
+The API listens on `http://localhost:8080`; PostgreSQL data is kept in the `postgres_data` volume and is not published to the host network. Flyway applies migrations at application startup. Do not use the example password for a deployed environment.
+
+## Frontend (local development)
+
+The React + TypeScript application is in `frontend/`. It includes session-only sign-in/registration, optional profile onboarding, a responsive daily overview, weight and hydration logging, habits, manual nutrition logging, workout records, daily routine/productivity, reminders, and profile settings. Entries use the existing API and are stored in PostgreSQL.
+
+```sh
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Vite listens on `0.0.0.0` for local phone testing. Keep the phone and development computer on the same Wi-Fi network, then open the **Network** URL printed by `npm run dev` on your phone. For this running session, that URL is `http://10.0.0.10:5173`. If macOS asks, allow incoming connections for Node. Vite proxies `/api/v1` to the backend on the development computer at port 8080. The frontend keeps Basic credentials in memory only; a page reload returns to sign-in.
+
+Build and lint from `frontend/` with `npm run build` and `npm run lint`.
 
 ## Run locally
 
-Start the database with `docker compose up -d db`, then from `backend/`:
+From the repository root, copy `.env.example` to `.env` and set a local database password. Then start PostgreSQL and the API together:
 
 ```sh
-DATABASE_URL=jdbc:postgresql://localhost:5432/myroutine \
-DATABASE_USERNAME=myroutine \
-DATABASE_PASSWORD='your-local-password' \
-./mvnw spring-boot:run
+docker compose up -d --build
 ```
 
-The app expects PostgreSQL to use the database and user configured in `.env`. For a local process, set `DATABASE_URL` to `localhost` as shown. Credentials are provided through environment variables, not committed configuration.
+In another terminal, start the web app:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Use Vite's printed **Network** URL on your phone. PostgreSQL stays private to Docker Compose; the backend is bound to the computer's loopback interface and reached through Vite's proxy. Set `MYROUTINE_API_ORIGIN` in `frontend/.env.local` only if the backend uses a different address or port. Stop Vite with Ctrl+C and services with `docker compose down` (this keeps the database volume).
 
 ## Authentication
 

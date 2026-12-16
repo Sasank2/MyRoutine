@@ -3,6 +3,9 @@ package com.myroutine.workout.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +36,7 @@ public class WorkoutExercise {
     private Integer cardioDurationSeconds;
     private java.math.BigDecimal cardioDistanceMeters;
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     @OrderBy("displayOrder ASC")
     private List<ExerciseSet> sets = new ArrayList<>();
 

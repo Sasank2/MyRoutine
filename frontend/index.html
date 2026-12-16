@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MyRoutine — a calm place for the habits and routines that keep you well."
+    />
+    <meta name="theme-color" content="#f7f5f0" />
+    <title>MyRoutine</title>
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('myroutine-theme');
+        const prefersDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches;
+        const isDark =
+          storedTheme === 'dark' || (storedTheme !== 'light' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      } catch {
+        // The app falls back to its light theme when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
