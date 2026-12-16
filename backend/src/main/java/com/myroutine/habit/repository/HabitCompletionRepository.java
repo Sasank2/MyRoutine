@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.myroutine.habit.entity.HabitCompletion;
 
 public interface HabitCompletionRepository extends JpaRepository<HabitCompletion, Long> {
+    List<HabitCompletion> findByHabit_User_IdAndCompletionDateBetweenOrderByCompletionDateAsc(Long userId, LocalDate start, LocalDate end);
     List<HabitCompletion> findByHabitIdAndCompletionDateBetweenOrderByCompletionDateAsc(
             Long habitId, LocalDate start, LocalDate end);
     Optional<HabitCompletion> findByHabitIdAndCompletionDate(Long habitId, LocalDate date);

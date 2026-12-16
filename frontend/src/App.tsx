@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { apiRequest, registerAccount, type Credentials } from './lib/api';
 import TrackerPage from './TrackerPage';
+import { LiveWorkoutPage, ProductivityPage } from './ProductivityPages';
 
 type User = { id: number; firstName: string; lastName: string; email: string };
 type Profile = {
@@ -63,11 +64,12 @@ function Onboarding({ credentials, onComplete }: { credentials: Credentials; onC
   async function save(skip = false) {
     setSaving(true); setError('');
     const payload: Record<string, string | number> = {};
+    payload.timeZone = values.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!skip) Object.entries(values).forEach(([key, value]) => {
       if (!value) return;
       payload[key] = ['heightCm', 'startingWeightKg', 'targetWeightKg', 'dailyProteinTargetGrams', 'dailyWaterTargetMl'].includes(key) ? Number(value) : key === 'dailyCalorieTarget' ? Number(value) : value;
     });
-    try { await apiRequest('/profile', credentials, { method: 'POST', body: JSON.stringify(payload) }); onComplete(); }
+    try { await apiRequest('/onboarding', credentials, { method: 'PUT', body: JSON.stringify(payload) }); onComplete(); }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save your profile.'); }
     finally { setSaving(false); }
   }
@@ -201,7 +203,7 @@ function App() {
       <div className="workspace-label">YOUR SPACE</div>
       <nav aria-label="Main navigation" className="main-nav">{[
         ['Overview', 'home'], ['Daily routine', 'routine'], ['Nutrition', 'nutrition'], ['Workouts', 'workout'],
-        ['Weight', 'weight'], ['Hydration', 'water'], ['Habits', 'habits'], ['Reminders', 'calendar'], ['Settings', 'settings'],
+        ['Weight', 'weight'], ['Hydration', 'water'], ['Habits', 'habits'], ['Reminders', 'calendar'], ['Analytics', 'analytics'], ['Calendar', 'calendar'], ['Notifications', 'routine'], ['Settings', 'settings'],
       ].map(([label, icon]) => <button key={label} className={`nav-item ${activePage === label ? 'active' : ''}`} onClick={() => { setActivePage(label); setMobileNav(false); }}><Icon name={icon} /><span>{label}</span>{activePage === label && <i />}</button>)}</nav>
       <div className="sidebar-bottom"><div className="profile-chip"><div className="avatar">{user.firstName[0]}{user.lastName[0]}</div><span><strong>{user.firstName} {user.lastName}</strong><small>Personal space</small></span><button title="Sign out" aria-label="Sign out" onClick={signOut}><Icon name="logout" size={17} /></button></div></div>
     </aside>
@@ -209,7 +211,7 @@ function App() {
     <main className="main-content">
       <header className="topbar"><button className="menu-toggle" aria-label="Open navigation" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumbs">MyRoutine <span>/</span> <strong>{activePage}</strong></div><div className="top-actions"><button className="theme-button" onClick={() => setDark(!dark)} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}><Icon name={dark ? 'sun' : 'moon'} /></button><button className="quick-button" onClick={() => setQuickOpen(true)}><Icon name="plus" size={17} /><span>Quick add</span></button></div></header>
       <div className="page-wrap">
-      {activePage !== 'Overview' ? <TrackerPage page={activePage as 'Weight' | 'Hydration' | 'Habits' | 'Nutrition' | 'Workouts' | 'Daily routine' | 'Reminders' | 'Settings'} credentials={credentials} user={user} date={selectedDate} profile={profile} onSaved={() => { void refresh(credentials); }} onDateChange={setSelectedDate} onSignOut={signOut} /> : <>
+      {['Analytics','Calendar','Notifications'].includes(activePage) ? <ProductivityPage page={activePage as 'Analytics' | 'Calendar' | 'Notifications'} credentials={credentials} /> : activePage === 'Workouts' ? <><LiveWorkoutPage credentials={credentials}/><TrackerPage page="Workouts" credentials={credentials} user={user} date={selectedDate} profile={profile} onSaved={() => { void refresh(credentials); }} onDateChange={setSelectedDate} onSignOut={signOut}/></> : activePage !== 'Overview' ? <TrackerPage page={activePage as 'Weight' | 'Hydration' | 'Habits' | 'Nutrition' | 'Workouts' | 'Daily routine' | 'Reminders' | 'Settings'} credentials={credentials} user={user} date={selectedDate} profile={profile} onSaved={() => { void refresh(credentials); }} onDateChange={setSelectedDate} onSignOut={signOut} /> : <>
         <section className="page-heading"><div><p className="eyebrow">{displayDate}</p><h1>{greeting}, {user.firstName}<span className="heading-period">.</span></h1><p className="muted">A little check-in with yourself, whenever you're ready.</p></div><div className="date-picker"><button aria-label="Previous day" onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}>‹</button><input aria-label="Select dashboard date" type="date" value={selectedDate} max={dateToday()} onChange={(e) => setSelectedDate(e.target.value)} /><button aria-label="Next day" disabled={selectedDate >= dateToday()} onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}>›</button></div></section>
         {notice && <div className={`notice page-notice ${notice.kind}`} role="status"><span>{notice.text}</span><button aria-label="Dismiss message" onClick={() => setNotice(null)}>×</button></div>}
         {loading && !dashboard ? <div className="skeleton-grid" aria-label="Loading your day"><div className="skeleton large" /><div className="skeleton" /><div className="skeleton" /></div> : <>

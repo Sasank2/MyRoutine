@@ -7,5 +7,5 @@ import java.util.List;
 public record NutritionDayResponse(LocalDate date, List<FoodEntryResponse> entries,
         BigDecimal caloriesConsumed, BigDecimal caloriesRemaining,
         BigDecimal proteinConsumedGrams, BigDecimal proteinRemainingGrams,
-        BigDecimal carbohydratesGrams, BigDecimal fatGrams) {
+        BigDecimal carbohydratesGrams, BigDecimal fatGrams, BigDecimal fiberConsumedGrams) {
 }

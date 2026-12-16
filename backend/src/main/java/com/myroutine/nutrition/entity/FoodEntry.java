@@ -43,6 +43,12 @@ public class FoodEntry {
     private BigDecimal carbohydratesGrams;
     @Column(precision = 8, scale = 2)
     private BigDecimal fatGrams;
+    @Column(precision = 8, scale = 2)
+    private BigDecimal fiberGrams;
+    @Column(length = 120)
+    private String providerFoodId;
+    @Column(length = 24)
+    private String foodSource;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private MealType mealType;
@@ -71,6 +77,12 @@ public class FoodEntry {
     public void setCarbohydratesGrams(BigDecimal v) { carbohydratesGrams = v; }
     public BigDecimal getFatGrams() { return fatGrams; }
     public void setFatGrams(BigDecimal v) { fatGrams = v; }
+    public BigDecimal getFiberGrams() { return fiberGrams; }
+    public void setFiberGrams(BigDecimal v) { fiberGrams = v; }
+    public String getProviderFoodId() { return providerFoodId; }
+    public void setProviderFoodId(String v) { providerFoodId = v; }
+    public String getFoodSource() { return foodSource; }
+    public void setFoodSource(String v) { foodSource = v; }
     public MealType getMealType() { return mealType; }
     public void setMealType(MealType v) { mealType = v; }
     public Instant getConsumedAt() { return consumedAt; }

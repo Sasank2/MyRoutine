@@ -12,6 +12,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.myroutine.user.entity.User;
 import com.myroutine.workout.enums.MuscleGroup;
+import com.myroutine.workout.enums.WorkoutStatus;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -28,6 +29,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "workout_sessions")
@@ -41,6 +43,9 @@ public class WorkoutSession {
     private LocalDate workoutDate;
     private Instant startedAt;
     private Instant endedAt;
+    @Enumerated(EnumType.STRING) @Column(nullable=false,length=16)
+    private WorkoutStatus status = WorkoutStatus.COMPLETED;
+    @Version private Long version;
     @Column(length = 1000)
     private String notes;
     @ElementCollection
@@ -66,6 +71,9 @@ public class WorkoutSession {
     public void setStartedAt(Instant value) { startedAt = value; }
     public Instant getEndedAt() { return endedAt; }
     public void setEndedAt(Instant value) { endedAt = value; }
+    public WorkoutStatus getStatus(){return status;}
+    public void setStatus(WorkoutStatus value){status=value;}
+    public Long getVersion(){return version;}
     public String getNotes() { return notes; }
     public void setNotes(String value) { notes = value; }
     public Set<MuscleGroup> getMuscleGroups() { return muscleGroups; }

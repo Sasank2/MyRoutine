@@ -1,0 +1,3 @@
+package com.myroutine.workout.dto;
+import java.math.BigDecimal;import java.util.*;import com.myroutine.workout.enums.MuscleGroup;import jakarta.validation.Valid;import jakarta.validation.constraints.*;
+public record WorkoutTemplateRequest(@NotBlank @Size(max=100) String name,@NotNull Set<MuscleGroup> muscleGroups,@NotNull List<@Valid Exercise> exercises){public record Exercise(Long exerciseId,@NotBlank @Size(max=120) String exerciseName,@NotNull @Min(1) @Max(50) Integer targetSets,@NotNull @Min(1) @Max(1000) Integer targetReps,@PositiveOrZero BigDecimal targetWeightKg,@NotNull @Min(0) @Max(3600) Integer restSeconds,@Size(max=1000) String notes){}}

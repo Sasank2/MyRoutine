@@ -1,0 +1,1 @@
+package com.myroutine.nutrition.repository;import java.util.*;import org.springframework.data.jpa.repository.JpaRepository;import com.myroutine.nutrition.entity.UserFood;public interface UserFoodRepository extends JpaRepository<UserFood,Long>{List<UserFood> findByUserIdOrderByNameAsc(Long uid);Optional<UserFood> findByIdAndUserId(Long id,Long uid);}

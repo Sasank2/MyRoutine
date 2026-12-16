@@ -1,0 +1,3 @@
+package com.myroutine.nutrition.dto;
+import java.math.BigDecimal;import java.util.List;import jakarta.validation.Valid;import jakarta.validation.constraints.*;
+public record MealPresetRequest(@NotBlank @Size(max=120) String name,@NotNull @Min(1) @Max(100) Integer servings,@NotEmpty List<@Valid Ingredient> ingredients){public record Ingredient(@Size(max=120) String foodId,@Size(max=120) String servingId,@NotBlank @Size(max=120) String foodName,@NotNull @Positive BigDecimal quantity,@NotBlank @Size(max=32) String quantityUnit,@NotNull @PositiveOrZero BigDecimal calories,@PositiveOrZero BigDecimal proteinGrams,@PositiveOrZero BigDecimal carbohydratesGrams,@PositiveOrZero BigDecimal fatGrams,@PositiveOrZero BigDecimal fiberGrams,@Size(max=300) String description){}}

@@ -25,7 +25,7 @@ The API listens on `http://localhost:8080`; PostgreSQL data is kept in the `post
 
 ## Frontend (local development)
 
-The React + TypeScript application is in `frontend/`. It includes session-only sign-in/registration, optional profile onboarding, a responsive daily overview, weight and hydration logging, habits, manual nutrition logging, workout records, daily routine/productivity, reminders, and profile settings. Entries use the existing API and are stored in PostgreSQL.
+The React + TypeScript application is in `frontend/`. It includes session-only sign-in/registration, onboarding, a responsive dashboard, tracker history, manual and provider-assisted food logging, recipes and saved meals, live workouts and templates, analytics, calendar/ICS export, reminders, notifications, and profile settings. Data is stored by the API in PostgreSQL.
 
 ```sh
 cd frontend
@@ -37,6 +37,8 @@ npm run dev
 Vite listens on `0.0.0.0` for local phone testing. Keep the phone and development computer on the same Wi-Fi network, then open the **Network** URL printed by `npm run dev` on your phone. For this running session, that URL is `http://10.0.0.10:5173`. If macOS asks, allow incoming connections for Node. Vite proxies `/api/v1` to the backend on the development computer at port 8080. The frontend keeps Basic credentials in memory only; a page reload returns to sign-in.
 
 Build and lint from `frontend/` with `npm run build` and `npm run lint`.
+
+USDA FoodData Central text search is server-side and requires `USDA_API_KEY` in the root `.env`; without it, manual logging and saved foods still work. Barcode lookup uses [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/v3/products/get-api-v3-product-code/); the catalog is community-maintained and distributed under the [Open Database License](https://world.openfoodfacts.org/terms-of-use). Results show the source in the app. Optional email reminders need SMTP values in `.env`; in-app and browser notifications work without SMTP.
 
 ## Run locally
 
@@ -82,8 +84,14 @@ All API paths use `/api/v1`.
 | Daily activity | `PUT`/`GET /daily-activities/{date}`; `GET /daily-activities?startDate=...&endDate=...`; nested productivity-session create/update/delete routes |
 | Reminders | `POST /reminders`; `GET /reminders`; `PUT` or `DELETE /reminders/{id}` |
 | Dashboard | `GET /dashboard` or `GET /dashboard?date=YYYY-MM-DD` |
+| Nutrition library | `GET /foods/search?q=...`; `GET /foods/barcode/{barcode}`; manual foods at `/foods/manual`; favorites at `/food-favorites`; recent foods at `/foods/recent`; recipes at `/recipes`; saved meals at `/saved-meals`; copy meals with `POST /food-entries/copy-day` |
+| Advanced workouts | `POST /workouts/start`; `GET /workouts/active`; progress/complete/cancel routes; exercise library at `/exercises`; templates at `/workout-templates`; history, previous performance, PRs, and volume routes under `/workouts` |
+| Analytics | `/analytics/weight`, `/nutrition`, `/water`, `/workouts`, `/habits`, `/routine`, and `/goals` with bounded `startDate`, `endDate`, and optional `bucket` |
+| Notifications | `/notifications`, `/notifications/unread-count`, `/notification-preferences` |
+| Calendar | `/calendar/events` and `/calendar/export.ics` |
+| Onboarding | `GET/PUT /onboarding` |
 
-Dates use ISO `YYYY-MM-DD`. Weight entries accept `KG` or `LB` and are stored in kilograms. Water entries accept `ML`, `LITER`, or `FL_OZ` and are stored in milliliters. Nutrition entries are manually entered and timestamps require an offset. User-local daily boundaries use the time zone in the fitness profile (UTC until one is set).
+Dates use ISO `YYYY-MM-DD`. Weight entries accept `KG` or `LB` and are stored in kilograms. Water entries accept `ML`, `LITER`, or `FL_OZ` and are stored in milliliters. Nutrition timestamps require an offset. User-local daily boundaries use the time zone in the fitness profile (UTC until one is set).
 
 An importable sample request collection is in [postman/MyRoutine.postman_collection.json](postman/MyRoutine.postman_collection.json).
 
@@ -104,6 +112,7 @@ The test profile uses an in-memory H2 database and runs the Flyway migrations. P
 ## Current limits
 
 - HTTP Basic is intentionally simple for the first backend phase; use HTTPS in deployment. A future mobile/web client may replace it with short-lived bearer tokens.
-- Reminder scheduling polls once per minute and emits an application event. No push, email, or SMS delivery adapter is configured yet; run one application instance until distributed scheduling/locking is added.
+- Reminder scheduling polls once per minute and emits persisted in-app notifications. Browser alerts are polled while the notification view is open; OS push after closing the app and SMS are not implemented. Optional email delivery requires working SMTP settings. Run one application instance until distributed scheduling/locking is added.
 - Request pagination and controller-level authorization tests are still to be added; date-range filters and owner-scoped repository access are implemented.
-- Nutrition data is user-entered; no external food database is connected.
+- USDA FoodData Central search requires a server-side API key. Open Food Facts barcode lookup depends on the external catalog/network. Without these providers, manual nutrition entry, custom foods, favorites and saved meals remain available.
+- Automated coverage includes backend H2 integration tests and three frontend tests. PostgreSQL startup and primary routes were smoke-tested locally; automated browser E2E, accessibility automation, and hands-on phone acceptance remain to be completed.

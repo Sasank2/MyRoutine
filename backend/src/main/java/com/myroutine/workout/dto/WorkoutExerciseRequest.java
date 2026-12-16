@@ -13,5 +13,6 @@ public record WorkoutExerciseRequest(@NotBlank @Size(max = 120) String exerciseN
         @Size(max = 2000) String notes,
         @Positive Integer cardioDurationSeconds,
         @Positive BigDecimal cardioDistanceMeters,
-        @NotNull List<@Valid ExerciseSetRequest> sets) {
+        @NotNull List<@Valid ExerciseSetRequest> sets, Long exerciseId) {
+    public WorkoutExerciseRequest(String exerciseName,String notes,Integer cardioDurationSeconds,BigDecimal cardioDistanceMeters,List<@Valid ExerciseSetRequest> sets){this(exerciseName,notes,cardioDurationSeconds,cardioDistanceMeters,sets,null);}
 }

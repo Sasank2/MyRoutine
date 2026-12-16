@@ -1,0 +1,1 @@
+package com.myroutine.nutrition.dto;import java.time.LocalDate;import java.util.List;import com.myroutine.nutrition.enums.MealType;import jakarta.validation.constraints.NotNull;public record CopyFoodDayRequest(@NotNull LocalDate sourceDate,@NotNull LocalDate targetDate,List<MealType> mealTypes){}

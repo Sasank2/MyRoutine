@@ -18,6 +18,9 @@ public record FoodEntryRequest(@NotBlank @Size(max = 120) String foodName,
         @PositiveOrZero BigDecimal proteinGrams,
         @PositiveOrZero BigDecimal carbohydratesGrams,
         @PositiveOrZero BigDecimal fatGrams,
+        @PositiveOrZero BigDecimal fiberGrams,
+        @jakarta.validation.constraints.Size(max=120) String providerFoodId,
+        @jakarta.validation.constraints.Size(max=24) String foodSource,
         @NotNull MealType mealType,
         @NotNull OffsetDateTime consumedAt) {
 }

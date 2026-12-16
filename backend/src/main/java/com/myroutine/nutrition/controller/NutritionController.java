@@ -21,6 +21,8 @@ import com.myroutine.nutrition.dto.FoodEntryRequest;
 import com.myroutine.nutrition.dto.FoodEntryResponse;
 import com.myroutine.nutrition.dto.NutritionDayResponse;
 import com.myroutine.nutrition.service.NutritionService;
+import com.myroutine.nutrition.dto.CopyFoodDayRequest;
+import com.myroutine.nutrition.dto.CopyFoodDayResponse;
 
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -43,6 +45,8 @@ public class NutritionController {
         var user = currentUser.require(principal);
         return ResponseEntity.status(201).body(FoodEntryResponse.from(nutritionService.create(user, request)));
     }
+
+    @PostMapping("/copy-day") public ResponseEntity<CopyFoodDayResponse> copyDay(@Valid @RequestBody CopyFoodDayRequest request,@AuthenticationPrincipal UserDetails principal){var result=nutritionService.copyDay(currentUser.require(principal).getId(),request);return ResponseEntity.status(result.createdEntries().isEmpty()?200:201).body(result);}
 
     @PutMapping("/{id}")
     public FoodEntryResponse update(@PathVariable Long id, @Valid @RequestBody FoodEntryRequest request,

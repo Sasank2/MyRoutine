@@ -15,5 +15,10 @@ public record DashboardResponse(LocalDate date, LocalTime wakeUpTime, Long sleep
         BigDecimal waterConsumedMl, BigDecimal waterRemainingMl,
         int workoutCount, long workoutDurationSeconds, Set<MuscleGroup> muscleGroups,
         List<String> completedHabits, List<String> pendingHabits,
-        BigDecimal productivityHours, String dailyNotes, List<ReminderResponse> upcomingReminders) {
+        BigDecimal productivityHours, String dailyNotes, List<ReminderResponse> upcomingReminders,
+        String timeZone,Integer calorieTarget,BigDecimal proteinTargetGrams,BigDecimal waterTargetMl,
+        WeightPoint weight,List<HabitPoint> habits,long unreadNotificationCount,ActiveWorkout activeWorkout) {
+    public record WeightPoint(Long entryId,LocalDate date,BigDecimal valueKg){}
+    public record HabitPoint(Long id,String name,boolean scheduled,boolean completed,Long completionId){}
+    public record ActiveWorkout(Long id,java.time.Instant startedAt,long elapsedSeconds){}
 }

@@ -67,8 +67,9 @@ public class ReminderService {
     public void dispatchDue(Instant now) {
         for (Reminder reminder : reminderRepository
                 .findTop100ByEnabledTrueAndNextFireAtLessThanEqualOrderByNextFireAtAsc(now)) {
+            Instant scheduledAt = reminder.getNextFireAt();
             ReminderDueEvent dueEvent = new ReminderDueEvent(reminder.getId(), reminder.getUser().getId(),
-                    reminder.getTitle(), reminder.getMessage(), reminder.getType().name(), reminder.getTimeZone());
+                    reminder.getTitle(), reminder.getMessage(), reminder.getType().name(), reminder.getTimeZone(), scheduledAt);
             if (reminder.getRecurrence() == ReminderRecurrence.ONCE) {
                 reminder.setEnabled(false);
                 reminder.setNextFireAt(null);

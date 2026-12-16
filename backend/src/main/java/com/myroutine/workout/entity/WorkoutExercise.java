@@ -29,6 +29,8 @@ public class WorkoutExercise {
     private WorkoutSession workout;
     @Column(nullable = false, length = 120)
     private String exerciseName;
+    @Column(name="exercise_catalog_id")
+    private Long exerciseCatalogId;
     @Column(name = "exercise_order", nullable = false)
     private Integer displayOrder;
     @Column(length = 2000)
@@ -48,6 +50,8 @@ public class WorkoutExercise {
     public void setDisplayOrder(Integer value) { displayOrder = value; }
     public String getExerciseName() { return exerciseName; }
     public void setExerciseName(String value) { exerciseName = value; }
+    public Long getExerciseCatalogId(){return exerciseCatalogId;}
+    public void setExerciseCatalogId(Long value){exerciseCatalogId=value;}
     public String getNotes() { return notes; }
     public void setNotes(String value) { notes = value; }
     public Integer getCardioDurationSeconds() { return cardioDurationSeconds; }

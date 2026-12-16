@@ -1,0 +1,3 @@
+package com.myroutine.workout.repository;
+import java.util.*;import org.springframework.data.jpa.repository.JpaRepository;import org.springframework.data.jpa.repository.Query;import org.springframework.data.repository.query.Param;import com.myroutine.workout.entity.ExerciseCatalogEntry;
+public interface ExerciseCatalogRepository extends JpaRepository<ExerciseCatalogEntry,Long>{@Query("select e from ExerciseCatalogEntry e where e.active=true and (e.owner is null or e.owner.id=:ownerId) order by e.name") List<ExerciseCatalogEntry> findAvailable(@Param("ownerId") Long ownerId);Optional<ExerciseCatalogEntry> findByIdAndOwnerId(Long id,Long ownerId);boolean existsByOwnerIdAndNameIgnoreCase(Long id,String name);}

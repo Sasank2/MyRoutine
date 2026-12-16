@@ -31,6 +31,7 @@ public class User {
 
     @Column(nullable = false)
     private String passwordHash;
+    private Instant onboardingCompletedAt;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -58,6 +59,8 @@ public class User {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getPasswordHash() { return passwordHash; }
+    public Instant getOnboardingCompletedAt(){return onboardingCompletedAt;}
+    public void completeOnboarding(){if(onboardingCompletedAt==null)onboardingCompletedAt=Instant.now();}
     public void changePasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

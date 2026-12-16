@@ -1,0 +1,3 @@
+package com.myroutine.user.dto;
+import java.math.BigDecimal;import java.time.LocalDate;import com.myroutine.user.enums.*;import jakarta.validation.constraints.*;
+public record OnboardingRequest(@Size(max=50) String firstName,@Size(max=50) String lastName,@Past LocalDate dateOfBirth,Gender gender,@Positive BigDecimal heightCm,@Positive BigDecimal startingWeightKg,@Positive BigDecimal targetWeightKg,ActivityLevel activityLevel,FitnessGoal fitnessGoal,@Positive Integer dailyCalorieTarget,@Positive BigDecimal dailyProteinTargetGrams,@Positive BigDecimal dailyWaterTargetMl,MeasurementUnit preferredWeightUnit,@Size(max=64) String timeZone){}

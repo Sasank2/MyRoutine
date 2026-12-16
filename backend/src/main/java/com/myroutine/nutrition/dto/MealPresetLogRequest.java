@@ -1,0 +1,1 @@
+package com.myroutine.nutrition.dto;import java.math.BigDecimal;import java.time.OffsetDateTime;import com.myroutine.nutrition.enums.MealType;import jakarta.validation.constraints.NotNull;import jakarta.validation.constraints.Positive;public record MealPresetLogRequest(@NotNull OffsetDateTime consumedAt,MealType mealType,@Positive BigDecimal servings){}
